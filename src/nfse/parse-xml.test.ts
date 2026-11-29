@@ -376,6 +376,17 @@ describe('parseNfseXml — kitchen-sink synthetic covering phase 3+4 branches', 
     expect(refs).toEqual(['chNFSe', 'NFSeMun', 'NFNFS', 'nDocFisc', 'nDoc', 'chNFe']);
   });
 
+  it.each(['vCalcAjusteBCIBSCBS', 'vCalcAjusteBCLocImoveis'])(
+    'reads %s into vCalcReeRepRes on the NFS-e IBSCBS values',
+    (tag) => {
+      const renamed = parseNfseXml(
+        xml.replace('<vCalcReeRepRes>0</vCalcReeRepRes>', `<${tag}>7.5</${tag}>`),
+      );
+      expect(renamed.infNFSe.IBSCBS?.valores.vCalcReeRepRes).toBe(7.5);
+    },
+  );
+
+
   it('parses NFSe-side IBSCBS with all optional totalizadores', () => {
     const i = parsed.infNFSe.IBSCBS;
     expect(i?.valores.vCalcReeRepRes).toBe(0);

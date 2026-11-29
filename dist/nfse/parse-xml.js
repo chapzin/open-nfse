@@ -656,7 +656,10 @@ function parseRtcIbsCbs(node) {
 function parseRtcValoresIbsCbs(node) {
     return {
         vBC: coerceNumber(requireText(node, 'vBC')),
-        ...optionalAssign('vCalcReeRepRes', optionalNumber(node, 'vCalcReeRepRes')),
+        // NT 009: vCalcReeRepRes virou vCalcAjusteBCIBSCBS ou vCalcAjusteBCLocImoveis.
+        ...optionalAssign('vCalcReeRepRes', optionalNumber(node, 'vCalcReeRepRes') ??
+            optionalNumber(node, 'vCalcAjusteBCIBSCBS') ??
+            optionalNumber(node, 'vCalcAjusteBCLocImoveis')),
         uf: parseRtcValoresIbsCbsUF(requireChild(node, 'uf')),
         mun: parseRtcValoresIbsCbsMun(requireChild(node, 'mun')),
         fed: parseRtcValoresIbsCbsFed(requireChild(node, 'fed')),
