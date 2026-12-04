@@ -646,16 +646,16 @@ function parseTribTotalPercent(node) {
 }
 function parseRtcIbsCbs(node) {
     return {
-        cLocalidadeIncid: requireText(node, 'cLocalidadeIncid'),
-        xLocalidadeIncid: requireText(node, 'xLocalidadeIncid'),
+        ...optionalAssign('cLocalidadeIncid', optionalText(node, 'cLocalidadeIncid')),
+        ...optionalAssign('xLocalidadeIncid', optionalText(node, 'xLocalidadeIncid')),
         ...optionalAssign('pRedutor', optionalNumber(node, 'pRedutor')),
-        valores: parseRtcValoresIbsCbs(requireChild(node, 'valores')),
+        ...optionalAssign('valores', mapIfPresent(optionalChild(node, 'valores'), parseRtcValoresIbsCbs)),
         totCIBS: parseRtcTotalCIbs(requireChild(node, 'totCIBS')),
     };
 }
 function parseRtcValoresIbsCbs(node) {
     return {
-        vBC: coerceNumber(requireText(node, 'vBC')),
+        ...optionalAssign('vBC', optionalNumber(node, 'vBC')),
         // NT 009: vCalcReeRepRes virou vCalcAjusteBCIBSCBS ou vCalcAjusteBCLocImoveis.
         ...optionalAssign('vCalcReeRepRes', optionalNumber(node, 'vCalcReeRepRes') ??
             optionalNumber(node, 'vCalcAjusteBCIBSCBS') ??
@@ -689,8 +689,8 @@ function parseRtcValoresIbsCbsFed(node) {
 function parseRtcTotalCIbs(node) {
     return {
         vTotNF: coerceNumber(requireText(node, 'vTotNF')),
-        gIBS: parseRtcTotalIbs(requireChild(node, 'gIBS')),
-        gCBS: parseRtcTotalCbs(requireChild(node, 'gCBS')),
+        ...optionalAssign('gIBS', mapIfPresent(optionalChild(node, 'gIBS'), parseRtcTotalIbs)),
+        ...optionalAssign('gCBS', mapIfPresent(optionalChild(node, 'gCBS'), parseRtcTotalCbs)),
         ...optionalAssign('gTribRegular', mapIfPresent(optionalChild(node, 'gTribRegular'), parseRtcTotalTribRegular)),
         ...optionalAssign('gTribCompraGov', mapIfPresent(optionalChild(node, 'gTribCompraGov'), parseRtcTotalTribCompraGov)),
     };

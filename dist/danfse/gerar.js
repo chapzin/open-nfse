@@ -282,10 +282,10 @@ function renderIbsCbs(doc, nfse) {
     const w = 531;
     const y = 438;
     box(doc, 'IBS / CBS (Reforma Tributária)', x, y, w, 50);
-    field(doc, 'Localidade de Incidência', ibs.xLocalidadeIncid, x + 6, y + 14, 200);
+    field(doc, 'Localidade de Incidência', ibs.xLocalidadeIncid ?? '—', x + 6, y + 14, 200);
     field(doc, 'Valor Total NF', currency(ibs.totCIBS.vTotNF), x + 210, y + 14, 120);
-    field(doc, 'Valor IBS Total', currency(ibs.totCIBS.gIBS.vIBSTot), x + 335, y + 14, 100);
-    field(doc, 'Valor CBS', currency(ibs.totCIBS.gCBS.vCBS), x + 440, y + 14, 100);
+    field(doc, 'Valor IBS Total', currency(ibs.totCIBS.gIBS?.vIBSTot), x + 335, y + 14, 100);
+    field(doc, 'Valor CBS', currency(ibs.totCIBS.gCBS?.vCBS), x + 440, y + 14, 100);
 }
 function renderObservacoes(doc, observacoes) {
     if (!observacoes)

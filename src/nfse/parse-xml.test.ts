@@ -165,18 +165,36 @@ describe('parseNfseXml — IBS/CBS branch (synthetic)', () => {
   it('parses totCIBS totals', () => {
     const t = nfse.infNFSe.IBSCBS?.totCIBS;
     expect(t?.vTotNF).toBe(51.6);
-    expect(t?.gIBS.vIBSTot).toBe(15);
-    expect(t?.gIBS.gIBSUFTot.vIBSUF).toBe(10);
-    expect(t?.gIBS.gIBSMunTot.vIBSMun).toBe(5);
-    expect(t?.gCBS.vCBS).toBe(1);
+    expect(t?.gIBS?.vIBSTot).toBe(15);
+    expect(t?.gIBS?.gIBSUFTot.vIBSUF).toBe(10);
+    expect(t?.gIBS?.gIBSMunTot.vIBSMun).toBe(5);
+    expect(t?.gCBS?.vCBS).toBe(1);
+  });
+
+  it('accepts the NT 009 NFS-e without the groups that became optional', () => {
+    const slim = '<IBSCBS><totCIBS><vTotNF>100</vTotNF></totCIBS></IBSCBS>';
+    const parsed = parseNfseXml(base.replace('<DPS versao=', `${slim}<DPS versao=`));
+    const i = parsed.infNFSe.IBSCBS;
+    expect(i?.cLocalidadeIncid).toBeUndefined();
+    expect(i?.xLocalidadeIncid).toBeUndefined();
+    expect(i?.valores).toBeUndefined();
+    expect(i?.totCIBS.vTotNF).toBe(100);
+    expect(i?.totCIBS.gIBS).toBeUndefined();
+    expect(i?.totCIBS.gCBS).toBeUndefined();
+  });
+
+  it('accepts NT 009 valores without vBC', () => {
+    const noVbc = parseNfseXml(withIbscbs.replace('<vBC>100</vBC>', ''));
+    expect(noVbc.infNFSe.IBSCBS?.valores?.vBC).toBeUndefined();
+    expect(noVbc.infNFSe.IBSCBS?.valores?.fed.pCBS).toBe(1);
   });
 
   it('leaves optional sub-groups (credPres, tribRegular, tribCompraGov) undefined when absent', () => {
     const t = nfse.infNFSe.IBSCBS?.totCIBS;
     expect(t?.gTribRegular).toBeUndefined();
     expect(t?.gTribCompraGov).toBeUndefined();
-    expect(t?.gIBS.gIBSCredPres).toBeUndefined();
-    expect(t?.gCBS.gCBSCredPres).toBeUndefined();
+    expect(t?.gIBS?.gIBSCredPres).toBeUndefined();
+    expect(t?.gCBS?.gCBSCredPres).toBeUndefined();
   });
 });
 
@@ -382,16 +400,15 @@ describe('parseNfseXml — kitchen-sink synthetic covering phase 3+4 branches', 
       const renamed = parseNfseXml(
         xml.replace('<vCalcReeRepRes>0</vCalcReeRepRes>', `<${tag}>7.5</${tag}>`),
       );
-      expect(renamed.infNFSe.IBSCBS?.valores.vCalcReeRepRes).toBe(7.5);
+      expect(renamed.infNFSe.IBSCBS?.valores?.vCalcReeRepRes).toBe(7.5);
     },
   );
 
-
   it('parses NFSe-side IBSCBS with all optional totalizadores', () => {
     const i = parsed.infNFSe.IBSCBS;
-    expect(i?.valores.vCalcReeRepRes).toBe(0);
-    expect(i?.totCIBS.gIBS.gIBSCredPres?.vCredPresIBS).toBe(0);
-    expect(i?.totCIBS.gCBS.gCBSCredPres?.vCredPresCBS).toBe(0);
+    expect(i?.valores?.vCalcReeRepRes).toBe(0);
+    expect(i?.totCIBS.gIBS?.gIBSCredPres?.vCredPresIBS).toBe(0);
+    expect(i?.totCIBS.gCBS?.gCBSCredPres?.vCredPresCBS).toBe(0);
     expect(i?.totCIBS.gTribRegular?.vTribRegCBS).toBe(1);
     expect(i?.totCIBS.gTribCompraGov?.vCBS).toBe(1);
   });

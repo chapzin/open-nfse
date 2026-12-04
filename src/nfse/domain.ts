@@ -348,8 +348,10 @@ export interface RtcValoresIbsCbsFed {
   readonly pAliqEfetCBS: number;
 }
 
+// NT 009 (XSD 20261124): vBC, gIBS, gCBS, cLocalidadeIncid, xLocalidadeIncid e valores
+// passaram a minOccurs="0" na NFS-e gerada pela Sefin.
 export interface RtcValoresIbsCbs {
-  readonly vBC: number;
+  readonly vBC?: number;
   readonly vCalcReeRepRes?: number;
   readonly uf: RtcValoresIbsCbsUF;
   readonly mun: RtcValoresIbsCbsMun;
@@ -412,18 +414,18 @@ export interface RtcTotalTribCompraGov {
 
 export interface RtcTotalCIbs {
   readonly vTotNF: number;
-  readonly gIBS: RtcTotalIbs;
-  readonly gCBS: RtcTotalCbs;
+  readonly gIBS?: RtcTotalIbs;
+  readonly gCBS?: RtcTotalCbs;
   readonly gTribRegular?: RtcTotalTribRegular;
   readonly gTribCompraGov?: RtcTotalTribCompraGov;
 }
 
 export interface RtcIbsCbs {
-  readonly cLocalidadeIncid: string;
-  readonly xLocalidadeIncid: string;
+  readonly cLocalidadeIncid?: string;
+  readonly xLocalidadeIncid?: string;
   /** `minOccurs="0"` — só preenchido em compra governamental. */
   readonly pRedutor?: number;
-  readonly valores: RtcValoresIbsCbs;
+  readonly valores?: RtcValoresIbsCbs;
   readonly totCIBS: RtcTotalCIbs;
 }
 
